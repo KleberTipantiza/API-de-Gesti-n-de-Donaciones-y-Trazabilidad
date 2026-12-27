@@ -1,0 +1,1030 @@
+---
+openapi: 3.0.3
+info:
+  title: API de Gestión de Donaciones y Trazabilidad de Insumos
+  version: 1.0.0
+  description: API B2B para bancos de alimentos, ONGs, empresas donantes
+    y organizaciones beneficiarias. Errores según RFC 7807.
+servers:
+  - url: https://api.example.org/v1
+    description: Servidor de ejemplo
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: Donantes
+    description: Gestión de donantes
+  - name: Donaciones
+    description: Gestión de donaciones
+  - name: Insumos
+    description: Gestión de insumos
+  - name: Entregas
+    description: Gestión de entregas
+paths:
+  /donantes:
+    get:
+      tags:
+        - Donantes
+      summary: Listar donantes
+      operationId: listarDonantes
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - activo
+              - inactivo
+      responses:
+        '200':
+          description: Lista obtenida
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Donante'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    post:
+      tags:
+        - Donantes
+      summary: Crear donante
+      operationId: crearDonante
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonanteEntrada'
+      responses:
+        '201':
+          description: Recurso creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donante'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+  /donantes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+    get:
+      tags:
+        - Donantes
+      summary: Consultar donante
+      operationId: obtenerDonante
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donante'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    put:
+      tags:
+        - Donantes
+      summary: Actualizar donante
+      operationId: actualizarDonante
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonanteEntrada'
+      responses:
+        '200':
+          description: Recurso actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donante'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    delete:
+      tags:
+        - Donantes
+      summary: Dar de baja donante
+      operationId: eliminarDonante
+      description: 'Baja lógica: cambia el estado y conserva el historial.'
+      responses:
+        '204':
+          description: Baja realizada
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+  /donaciones:
+    get:
+      tags:
+        - Donaciones
+      summary: Listar donaciones
+      operationId: listarDonaciones
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - registrada
+              - recibida
+              - anulada
+      responses:
+        '200':
+          description: Lista obtenida
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Donacion'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    post:
+      tags:
+        - Donaciones
+      summary: Crear donacion
+      operationId: crearDonacion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonacionEntrada'
+      responses:
+        '201':
+          description: Recurso creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donacion'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+  /donaciones/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+    get:
+      tags:
+        - Donaciones
+      summary: Consultar donacion
+      operationId: obtenerDonacion
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donacion'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    put:
+      tags:
+        - Donaciones
+      summary: Actualizar donacion
+      operationId: actualizarDonacion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonacionEntrada'
+      responses:
+        '200':
+          description: Recurso actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donacion'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    delete:
+      tags:
+        - Donaciones
+      summary: Dar de baja donacion
+      operationId: eliminarDonacion
+      description: 'Baja lógica: cambia el estado y conserva el historial.'
+      responses:
+        '204':
+          description: Baja realizada
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+  /insumos:
+    get:
+      tags:
+        - Insumos
+      summary: Listar insumos
+      operationId: listarInsumos
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - disponible
+              - agotado
+              - caducado
+              - retirado
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - granos
+              - lacteos
+              - enlatados
+              - higiene
+              - otros
+        - name: caducaAntesDe
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Lista obtenida
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Insumo'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    post:
+      tags:
+        - Insumos
+      summary: Crear insumo
+      operationId: crearInsumo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InsumoEntrada'
+      responses:
+        '201':
+          description: Recurso creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Insumo'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+  /insumos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+    get:
+      tags:
+        - Insumos
+      summary: Consultar insumo
+      operationId: obtenerInsumo
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Insumo'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    put:
+      tags:
+        - Insumos
+      summary: Actualizar insumo
+      operationId: actualizarInsumo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InsumoEntrada'
+      responses:
+        '200':
+          description: Recurso actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Insumo'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    delete:
+      tags:
+        - Insumos
+      summary: Dar de baja insumo
+      operationId: eliminarInsumo
+      description: 'Baja lógica: cambia el estado y conserva el historial.'
+      responses:
+        '204':
+          description: Baja realizada
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+  /entregas:
+    get:
+      tags:
+        - Entregas
+      summary: Listar entregas
+      operationId: listarEntregas
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - programada
+              - entregada
+              - cancelada
+      responses:
+        '200':
+          description: Lista obtenida
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Entrega'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    post:
+      tags:
+        - Entregas
+      summary: Crear entrega
+      operationId: crearEntrega
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntregaEntrada'
+      responses:
+        '201':
+          description: Recurso creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrega'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+  /entregas/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+    get:
+      tags:
+        - Entregas
+      summary: Consultar entrega
+      operationId: obtenerEntrega
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrega'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    put:
+      tags:
+        - Entregas
+      summary: Actualizar entrega
+      operationId: actualizarEntrega
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntregaEntrada'
+      responses:
+        '200':
+          description: Recurso actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrega'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+    delete:
+      tags:
+        - Entregas
+      summary: Dar de baja entrega
+      operationId: eliminarEntrega
+      description: 'Baja lógica: cambia el estado y conserva el historial.'
+      responses:
+        '204':
+          description: Baja realizada
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '429':
+          $ref: '#/components/responses/DemasiadasSolicitudes'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    ItemEntrega:
+      type: object
+      required:
+        - insumoId
+        - cantidad
+      properties:
+        insumoId:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+        cantidad:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          example: 25
+    DonanteEntrada:
+      type: object
+      required:
+        - tipo
+        - nombre
+        - identificacion
+        - email
+      properties:
+        tipo:
+          type: string
+          enum:
+            - empresa
+            - persona
+          example: empresa
+        nombre:
+          type: string
+          maxLength: 120
+          example: Comercial Ejemplo S.A.
+        identificacion:
+          type: string
+          minLength: 10
+          maxLength: 13
+          description: Cédula o RUC. Dato sensible.
+          example: '0000000000001'
+        email:
+          type: string
+          format: email
+          description: Dato personal.
+          example: contacto@example.com
+        telefono:
+          type: string
+          description: Dato personal.
+          example: 0990000000
+        direccion:
+          type: string
+          description: Dato personal.
+          example: Calle de ejemplo 123
+        estado:
+          type: string
+          enum:
+            - activo
+            - inactivo
+          example: activo
+    Donante:
+      type: object
+      required:
+        - id
+        - tipo
+        - nombre
+        - identificacion
+        - email
+        - estado
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+          readOnly: true
+        tipo:
+          type: string
+          enum:
+            - empresa
+            - persona
+          example: empresa
+        nombre:
+          type: string
+          maxLength: 120
+          example: Comercial Ejemplo S.A.
+        identificacion:
+          type: string
+          description: Se devuelve enmascarado.
+          example: '*********0001'
+        email:
+          type: string
+          description: Se devuelve enmascarado.
+          example: c***@example.com
+        telefono:
+          type: string
+          description: Se devuelve enmascarado.
+          example: '******0000'
+        direccion:
+          type: string
+          description: Dato personal.
+          example: Calle de ejemplo 123
+        estado:
+          type: string
+          enum:
+            - activo
+            - inactivo
+          example: activo
+    DonacionEntrada:
+      type: object
+      required:
+        - donanteId
+        - fechaRecepcion
+      properties:
+        donanteId:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+        fechaRecepcion:
+          type: string
+          format: date
+          example: '2027-01-15'
+        observaciones:
+          type: string
+          maxLength: 500
+          example: Entrega en bodega principal
+        estado:
+          type: string
+          enum:
+            - registrada
+            - recibida
+            - anulada
+          example: registrada
+    Donacion:
+      type: object
+      required:
+        - id
+        - donanteId
+        - fechaRecepcion
+        - estado
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+          readOnly: true
+        donanteId:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+        fechaRecepcion:
+          type: string
+          format: date
+          example: '2027-01-15'
+        observaciones:
+          type: string
+          maxLength: 500
+          example: Entrega en bodega principal
+        estado:
+          type: string
+          enum:
+            - registrada
+            - recibida
+            - anulada
+          example: registrada
+    InsumoEntrada:
+      type: object
+      required:
+        - donacionId
+        - nombre
+        - categoria
+        - cantidadDisponible
+        - unidad
+        - lote
+      properties:
+        donacionId:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+        nombre:
+          type: string
+          example: Arroz
+        categoria:
+          type: string
+          enum:
+            - granos
+            - lacteos
+            - enlatados
+            - higiene
+            - otros
+          example: granos
+        cantidadDisponible:
+          type: number
+          minimum: 0
+          example: 100
+        unidad:
+          type: string
+          enum:
+            - kg
+            - litro
+            - unidad
+          example: kg
+        lote:
+          type: string
+          example: L-2027-001
+        fechaCaducidad:
+          type: string
+          format: date
+          example: '2027-06-30'
+        estado:
+          type: string
+          enum:
+            - disponible
+            - agotado
+            - caducado
+            - retirado
+          example: disponible
+    Insumo:
+      type: object
+      required:
+        - id
+        - donacionId
+        - nombre
+        - categoria
+        - cantidadDisponible
+        - unidad
+        - lote
+        - estado
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+          readOnly: true
+        donacionId:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+        nombre:
+          type: string
+          example: Arroz
+        categoria:
+          type: string
+          enum:
+            - granos
+            - lacteos
+            - enlatados
+            - higiene
+            - otros
+          example: granos
+        cantidadDisponible:
+          type: number
+          minimum: 0
+          example: 100
+        unidad:
+          type: string
+          enum:
+            - kg
+            - litro
+            - unidad
+          example: kg
+        lote:
+          type: string
+          example: L-2027-001
+        fechaCaducidad:
+          type: string
+          format: date
+          example: '2027-06-30'
+        estado:
+          type: string
+          enum:
+            - disponible
+            - agotado
+            - caducado
+            - retirado
+          example: disponible
+    EntregaEntrada:
+      type: object
+      required:
+        - organizacionBeneficiaria
+        - responsable
+        - fechaEntrega
+        - items
+      properties:
+        organizacionBeneficiaria:
+          type: string
+          example: Fundación Ejemplo
+        responsable:
+          type: string
+          description: Dato personal.
+          example: Persona de Ejemplo
+        telefonoContacto:
+          type: string
+          description: Dato personal.
+          example: 0990000000
+        direccionEntrega:
+          type: string
+          description: Dato sensible (ubicación).
+          example: Avenida de ejemplo 456
+        fechaEntrega:
+          type: string
+          format: date
+          example: '2027-01-20'
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ItemEntrega'
+        estado:
+          type: string
+          enum:
+            - programada
+            - entregada
+            - cancelada
+          example: programada
+    Entrega:
+      type: object
+      required:
+        - id
+        - organizacionBeneficiaria
+        - responsable
+        - fechaEntrega
+        - items
+        - estado
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3f8b2c10-5d4e-4a7b-9c21-8e6f1a2b3c4d
+          readOnly: true
+        organizacionBeneficiaria:
+          type: string
+          example: Fundación Ejemplo
+        responsable:
+          type: string
+          description: Dato personal.
+          example: Persona de Ejemplo
+        telefonoContacto:
+          type: string
+          description: Se devuelve enmascarado.
+          example: '******0000'
+        direccionEntrega:
+          type: string
+          description: Dato sensible (ubicación).
+          example: Avenida de ejemplo 456
+        fechaEntrega:
+          type: string
+          format: date
+          example: '2027-01-20'
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ItemEntrega'
+        estado:
+          type: string
+          enum:
+            - programada
+            - entregada
+            - cancelada
+          example: programada
+    Problema:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - detail
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+  responses:
+    SolicitudInvalida:
+      description: Solicitud inválida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: https://api.example.org/problemas/solicitud-invalida
+            title: Solicitud inválida
+            status: 400
+            detail: El cuerpo o un parámetro tiene un formato incorrecto.
+    NoAutorizado:
+      description: No autorizado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: https://api.example.org/problemas/no-autorizado
+            title: No autorizado
+            status: 401
+            detail: La clave de API falta o no es válida.
+    NoEncontrado:
+      description: Recurso no encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: https://api.example.org/problemas/no-encontrado
+            title: Recurso no encontrado
+            status: 404
+            detail: No existe un recurso con ese identificador.
+    Conflicto:
+      description: Conflicto con el estado del recurso
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: https://api.example.org/problemas/conflicto
+            title: Conflicto con el estado del recurso
+            status: 409
+            detail: El recurso tiene registros asociados que impiden
+              la baja.
+    ReglaDeNegocio:
+      description: Regla de negocio incumplida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: https://api.example.org/problemas/regla-de-negocio
+            title: Regla de negocio incumplida
+            status: 422
+            detail: La operación incumple una regla, por ejemplo entregar
+              un insumo caducado.
+    DemasiadasSolicitudes:
+      description: Demasiadas solicitudes
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: https://api.example.org/problemas/limite-excedido
+            title: Demasiadas solicitudes
+            status: 429
+            detail: Se superó el límite de peticiones asignado.
